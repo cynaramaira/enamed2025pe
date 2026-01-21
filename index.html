@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergência Médica - ENAMED PE 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            overflow: hidden;
+            position: relative;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            background: linear-gradient(180deg, #2a2a3e 0%, #1a1a2e 100%);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(2, 71, 150, 0.95);
+            padding: 15px;
+            text-align: center;
+            z-index: 100;
+            border-bottom: 3px solid #f83d03;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .header img {
+            height: 30px;
+            margin-bottom: 5px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        /* Botão de Análise (NOVO) */
+        .btn-analise {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+            z-index: 101;
+        }
+        .btn-analise:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Corredor do Hospital */
+        .corredor {
+            position: absolute;
+            top: 80px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, #34495e 0%, #2c3e50 100%);
+            perspective: 800px;
+        }
+
+        /* Piso do Corredor */
+        .piso {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: repeating-linear-gradient(
+                90deg,
+                #95a5a6 0px,
+                #95a5a6 40px,
+                #7f8c8d 40px,
+                #7f8c8d 80px
+            );
+            opacity: 0.2;
+            transform: rotateX(45deg);
+            transform-origin: bottom;
+        }
+
+        /* Portas das Salas */
+        .salas-container {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 10px;
+            z-index: 10;
+        }
+
+        .sala {
+            width: 23%;
+            height: 165px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s;
+        }
+
+        .sala:hover {
+            transform: scale(1.05) translateY(-5px);
+            z-index: 20;
+        }
+        
+        .sala.inativo {
+            filter: grayscale(100%) opacity(0.5);
+            transform: scale(0.95);
+        }
+
+        .porta {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border: 3px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background-size: 200% 200%;
+        }
+
+        .sala-verde .porta { background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%); }
+        .sala-azul .porta { background: linear-gradient(135deg, #024796 0%, #0367c5 100%); }
+        .sala-amarela .porta { background: linear-gradient(135deg, #f39c12 0%, #d35400 100%); }
+        .sala-vermelha .porta { background: linear-gradient(135deg, #c0392b 0%, #922b21 100%); }
+
+        .porta-numero {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            line-height: 1;
+        }
+
+        .porta-label {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 0 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .porta-count {
+            position: absolute;
+            bottom: 10px;
+            font-size: 10px;
+            background: rgba(0,0,0,0.4);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .macaneta {
+            position: absolute;
+            right: 10px;
+            top: 55%;
+            width: 6px;
+            height: 20px;
+            background: #bdc3c7;
+            border-radius: 2px;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+        }
+
+        .placa {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: 800;
+            color: #2c3e50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            width: 80%;
+            text-align: center;
+        }
+
+        .luz-emergencia {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 12px;
+            border-radius: 6px;
+            z-index: 5;
+        }
+
+        .sala-verde .luz-emergencia { background: #2ecc71; box-shadow: 0 0 15px #2ecc71; }
+        .sala-azul .luz-emergencia { background: #3498db; box-shadow: 0 0 15px #3498db; }
+        .sala-amarela .luz-emergencia { background: #f1c40f; box-shadow: 0 0 15px #f1c40f; animation: piscar 3s infinite; }
+        .sala-vermelha .luz-emergencia { background: #e74c3c; box-shadow: 0 0 20px #e74c3c; animation: piscar 0.8s infinite; }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .macas-container {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            height: 140px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            padding: 10px 20px;
+            z-index: 20;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+        }
+
+        .macas-container::-webkit-scrollbar { height: 6px; }
+        .macas-container::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .macas-container::-webkit-scrollbar-thumb { background: #f83d03; border-radius: 3px; }
+
+        .maca {
+            flex: 0 0 110px;
+            height: 100px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: entrada 0.6s ease backwards;
+        }
+        
+        .maca:nth-child(1) { animation-delay: 0.1s; }
+        .maca:nth-child(2) { animation-delay: 0.2s; }
+        .maca:nth-child(3) { animation-delay: 0.3s; }
+        .maca:nth-child(4) { animation-delay: 0.4s; }
+        .maca:nth-child(5) { animation-delay: 0.5s; }
+        .maca:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes entrada {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .maca:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .maca-visual {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+            border-radius: 6px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            border: 2px solid #7f8c8d;
+        }
+
+        .maca-lencol {
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; height: 35px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .maca[data-conceito="2"] .maca-lencol { background: #ffcccc; }
+        .maca[data-conceito="5"] .maca-lencol { background: #d4efdf; }
+
+        .maca-rodas {
+            display: flex; justify-content: space-between; padding: 0 10px; margin-top: -5px;
+        }
+
+        .roda {
+            width: 16px; height: 16px; background: #2c3e50; border-radius: 50%; border: 2px solid #555; z-index: -1;
+        }
+
+        .maca-tag {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            background: white; padding: 3px 8px; border-radius: 10px;
+            font-size: 9px; font-weight: 800; color: #2c3e50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3); white-space: nowrap; z-index: 10;
+        }
+
+        .maca-info {
+            text-align: center; margin-top: 5px; color: white; font-size: 10px; font-weight: 600;
+        }
+
+        .maca-taxa {
+            font-size: 14px; font-weight: 800; color: #f83d03; margin-top: 1px;
+        }
+        
+        .maca[data-conceito="5"] .maca-taxa { color: #2ecc71; }
+        .maca[data-conceito="4"] .maca-taxa { color: #3498db; }
+
+        .maca-conceito {
+            position: absolute; top: 15px; right: 4px; width: 20px; height: 20px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 11px; color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 5;
+        }
+
+        .conceito-5 { background: #27ae60; }
+        .conceito-4 { background: #024796; }
+        .conceito-3 { background: #f39c12; }
+        .conceito-2 { background: #c0392b; }
+
+        /* Modal Geral */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s;
+        }
+
+        .modal-overlay.ativo { display: flex; opacity: 1; }
+
+        .ficha-medica {
+            background: #f4f6f7;
+            width: 90%; max-width: 450px; max-height: 85vh;
+            border-radius: 12px; overflow-y: auto; position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            transform: translateY(50px); transition: transform 0.3s;
+        }
+
+        .modal-overlay.ativo .ficha-medica { transform: translateY(0); }
+
+        .ficha-header {
+            background: #024796; color: white; padding: 20px; text-align: center; position: relative;
+        }
+        
+        .ficha-header.header-critico { background: #c0392b; }
+        .ficha-header.header-excelente { background: #27ae60; }
+        .ficha-header.header-analise { background: #2c3e50; }
+
+        .fechar-modal {
+            position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.2);
+            border: none; color: white; width: 30px; height: 30px; border-radius: 50%;
+            cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;
+        }
+
+        .ficha-titulo { font-size: 18px; font-weight: 700; margin-bottom: 5px; line-height: 1.2; }
+        .ficha-cidade { font-size: 13px; opacity: 0.9; }
+
+        .ficha-corpo { padding: 20px; color: #333; }
+
+        .conceito-destaque {
+            text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px;
+            font-size: 16px; font-weight: 700; color: white; text-transform: uppercase;
+        }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .info-box { background: white; padding: 10px; border-radius: 6px; border: 1px solid #ddd; text-align: center; }
+        .info-label { font-size: 10px; text-transform: uppercase; color: #777; font-weight: 700; display: block; margin-bottom: 2px;}
+        .info-valor { font-size: 18px; font-weight: 800; color: #2c3e50; }
+
+        .barra-progresso {
+            width: 100%; height: 25px; background: #e0e0e0; border-radius: 12px;
+            overflow: hidden; margin-bottom: 20px; position: relative;
+        }
+
+        .barra-fill {
+            height: 100%; background: #27ae60; width: 0%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 12px; font-weight: bold;
+            transition: width 1s ease-out;
+        }
+        
+        .barra-fill.fill-critico { background: #c0392b; }
+
+        .diagnostico-box {
+            background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #024796;
+            margin-bottom: 15px; font-size: 13px; line-height: 1.5;
+        }
+
+        .resposta-box {
+            background: #f8f9fa; padding: 15px; border-radius: 8px; font-style: italic;
+            font-size: 12px; border: 1px solid #ddd; color: #555; position: relative;
+        }
+        
+        .resposta-box::before {
+            content: "📢 POSICIONAMENTO"; position: absolute; top: -10px; left: 10px;
+            background: #eee; padding: 2px 6px; font-size: 9px; font-weight: bold; color: #333; border-radius: 4px;
+        }
+
+        .alerta-supervisao {
+            margin-top: 15px; background: #fff5f5; border: 1px solid #fab1a0; color: #c0392b;
+            padding: 10px; border-radius: 6px; font-size: 11px; font-weight: 600; display: none;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 180px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            pointer-events: none;
+            animation: float 2.5s ease-in-out infinite;
+            z-index: 15;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); opacity: 0.8; }
+            50% { transform: translateY(-5px); opacity: 1; }
+        }
+
+        .scroll-hint {
+            position: absolute; bottom: 10px; width: 100%; text-align: center;
+            color: rgba(255,255,255,0.4); font-size: 10px; text-transform: uppercase;
+            animation: pulse 2s infinite; pointer-events: none;
+        }
+        
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Jamildo" onerror="this.style.display='none'">
+            <h1>🏥 EMERGÊNCIA MÉDICA - ENAMED 2025</h1>
+            <p>Diagnóstico das Faculdades de PE</p>
+            <button class="btn-analise" onclick="abrirContexto()">ℹ️ Análise</button>
+        </div>
+
+        <div class="corredor">
+            <div class="piso"></div>
+
+            <!-- Salas (Filtros) -->
+            <div class="salas-container">
+                <div class="sala sala-verde" onclick="filtrar('5')">
+                    <div class="luz-emergencia"></div>
+                    <div class="porta">
+                        <div class="placa">EXCELENTE</div>
+                        <div class="porta-numero">5</div>
+                        <div class="porta-label">Alta Médica</div>
+                        <div class="porta-count">3 Cursos</div>
+                        <div class="macaneta"></div>
+                    </div>
+                </div>
+
+                <div class="sala sala-azul" onclick="filtrar('4')">
+                    <div class="luz-emergencia"></div>
+                    <div class="porta">
+                        <div class="placa">MUITO BOM</div>
+                        <div class="porta-numero">4</div>
+                        <div class="porta-label">Estável</div>
+                        <div class="porta-count">4 Cursos</div>
+                        <div class="macaneta"></div>
+                    </div>
+                </div>
+
+                <div class="sala sala-amarela" onclick="filtrar('3')">
+                    <div class="luz-emergencia"></div>
+                    <div class="porta">
+                        <div class="placa">MÉDIO</div>
+                        <div class="porta-numero">3</div>
+                        <div class="porta-label">Observação</div>
+                        <div class="porta-count">2 Cursos</div>
+                        <div class="macaneta"></div>
+                    </div>
+                </div>
+
+                <div class="sala sala-vermelha" onclick="filtrar('2')">
+                    <div class="luz-emergencia"></div>
+                    <div class="porta">
+                        <div class="placa">CRÍTICO</div>
+                        <div class="porta-numero">2</div>
+                        <div class="porta-label">UTI / Supervisão</div>
+                        <div class="porta-count">3 Cursos</div>
+                        <div class="macaneta"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dica de Clique -->
+            <div class="click-hint">👆 TOQUE NA MACA PARA VER O PRONTUÁRIO</div>
+
+            <!-- Macas (Conteúdo Gerado via JS) -->
+            <div class="macas-container" id="macas-container">
+                <!-- Macas inseridas dinamicamente -->
+            </div>
+            
+            <div class="scroll-hint">← Deslize para ver todas as macas →</div>
+        </div>
+    </div>
+
+    <!-- Modal Prontuário -->
+    <div class="modal-overlay" id="modal">
+        <div class="ficha-medica">
+            <div class="ficha-header" id="modal-header">
+                <button class="fechar-modal" onclick="fecharModal()">×</button>
+                <div class="ficha-titulo" id="modal-nome">Nome da Faculdade</div>
+                <div class="ficha-cidade" id="modal-cidade">Cidade • Categoria</div>
+            </div>
+            
+            <div class="ficha-corpo">
+                <div class="conceito-destaque" id="modal-conceito-bg">CONCEITO 5</div>
+                
+                <div class="info-grid">
+                    <div class="info-box">
+                        <span class="info-label">Aprovados</span>
+                        <div class="info-valor" id="modal-aprovados">00</div>
+                    </div>
+                    <div class="info-box">
+                        <span class="info-label">Participantes</span>
+                        <div class="info-valor" id="modal-total">00</div>
+                    </div>
+                </div>
+
+                <div style="font-size: 10px; color: #666; margin-bottom: 5px; font-weight: bold;">TAXA DE APROVAÇÃO</div>
+                <div class="barra-progresso">
+                    <div class="barra-fill" id="modal-barra">0%</div>
+                </div>
+
+                <div class="diagnostico-box">
+                    <strong style="color: #024796; display:block; margin-bottom:5px;">DIAGNÓSTICO:</strong>
+                    <span id="modal-diagnostico">Texto do diagnóstico aqui.</span>
+                </div>
+
+                <div class="resposta-box" id="modal-resposta-box">
+                    <span id="modal-resposta">Resposta oficial da instituição.</span>
+                </div>
+
+                <div class="alerta-supervisao" id="modal-alerta">
+                    ⚠️ <strong>SOB SUPERVISÃO:</strong> Risco de suspensão de Fies e proibição de aumento de vagas.
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px; font-size: 9px; color: #aaa;">
+                    Fonte: MEC/Inep (19/01/2026). Dados sujeitos a revisão.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Contexto (NOVO) -->
+    <div class="modal-overlay" id="modal-contexto">
+        <div class="ficha-medica" style="max-width: 350px;">
+            <div class="ficha-header header-analise">
+                <button class="fechar-modal" onclick="fecharContexto()">×</button>
+                <div class="ficha-titulo">📋 Observação Clínica</div>
+                <div class="ficha-cidade">Análise dos Dados</div>
+            </div>
+            <div class="ficha-corpo" style="font-size: 13px; line-height: 1.6; color: #2c3e50;">
+                <p style="margin-bottom: 15px;">
+                    <strong>O fator "Turma Pequena":</strong>
+                </p>
+                <p style="margin-bottom: 15px;">
+                    Instituições com menos participantes tendem a alcançar percentuais mais altos com maior facilidade. Esse fator estatístico beneficia os cursos do interior (como Univasf e UPE).
+                </p>
+                <p>
+                    Já a <strong>UFPE</strong> e a <strong>UPE Recife</strong> demonstraram robustez ao manterem o conceito "Muito Bom" (4) mesmo com turmas significativamente maiores (mais de 140 alunos).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados das Universidades
+        const dados = [
+            // Conceito 5
+            { id: 'univasf', nome: 'Univasf', cidade: 'Petrolina', tipo: 'Federal', conceito: 5, taxa: 97.4, aprovados: 37, total: 38, diag: 'Excelência absoluta. Liderança no estado, consolidando o interior como referência.', resp: null },
+            { id: 'upe-gar', nome: 'UPE Garanhuns', cidade: 'Garanhuns', tipo: 'Estadual', conceito: 5, taxa: 97.2, aprovados: 35, total: 36, diag: 'Desempenho quase perfeito, demonstrando a força do ensino público fora da capital.', resp: null },
+            { id: 'upe-serra', nome: 'UPE S. Talhada', cidade: 'Serra Talhada', tipo: 'Estadual', conceito: 5, taxa: 91.3, aprovados: 21, total: 23, diag: 'Alta performance. Garante a qualidade médica no sertão.', resp: null },
+            
+            // Conceito 4
+            { id: 'upe-rec', nome: 'UPE Recife', cidade: 'Recife', tipo: 'Estadual', conceito: 4, taxa: 89.1, aprovados: 131, total: 147, diag: 'Muito bom. Mantém tradição, embora superada percentualmente pelo interior.', resp: null },
+            { id: 'fps', nome: 'FPS', cidade: 'Recife', tipo: 'Privada S/ Fins', conceito: 4, taxa: 86.4, aprovados: 185, total: 214, diag: 'Destaque privado. Única particular na faixa de excelência "Muito Bom".', resp: null },
+            { id: 'ufpe-rec', nome: 'UFPE Recife', cidade: 'Recife', tipo: 'Federal', conceito: 4, taxa: 85.2, aprovados: 121, total: 142, diag: 'Sólida e consistente. Referência histórica mantendo o padrão.', resp: null },
+            { id: 'ufpe-car', nome: 'UFPE Caruaru', cidade: 'Caruaru', tipo: 'Federal', conceito: 4, taxa: 83.5, aprovados: 66, total: 79, diag: 'Ótimo desempenho no Agreste.', resp: null },
+            
+            // Conceito 3
+            { id: 'unicap', nome: 'Unicap', cidade: 'Recife', tipo: 'Privada', conceito: 3, taxa: 72.0, aprovados: 85, total: 118, diag: 'Satisfatório. Dentro da média exigida, mas sem destaque.', resp: null },
+            { id: 'sertao', nome: 'Med. Sertão', cidade: 'Arcoverde', tipo: 'Privada', conceito: 3, taxa: 72.0, aprovados: 18, total: 25, diag: 'Satisfatório para o porte da instituição.', resp: null },
+            
+            // Conceito 2 (Críticos)
+            { id: 'fmo', nome: 'FMO', cidade: 'Olinda', tipo: 'Privada', conceito: 2, taxa: 47.9, aprovados: 80, total: 167, diag: 'INSATISFATÓRIO. Entra em regime de supervisão. Taxa de reprovação preocupa.', resp: 'Aguardando retorno da assessoria.' },
+            { id: 'afya', nome: 'Afya', cidade: 'Jaboatão', tipo: 'Privada', conceito: 2, taxa: 47.4, aprovados: 73, total: 154, diag: 'INSATISFATÓRIO. Sob risco de sanções do MEC.', resp: '"O MEC retirou os resultados do sistema diante de questionamentos sobre divergências... A Afya segue realizando análise técnica."' },
+            { id: 'uninassau', nome: 'Uninassau', cidade: 'Recife', tipo: 'Privada', conceito: 2, taxa: 45.3, aprovados: 130, total: 287, diag: 'INSATISFATÓRIO. Menor índice entre as grandes. Críticas à metodologia.', resp: '"O INEP reconheceu inconsistências... O ENAMED rompe com a lógica formativa... indicando viés punitivo."' }
+        ];
+
+        const container = document.getElementById('macas-container');
+
+        // Renderizar Macas
+        function renderizarMacas(filtro = null) {
+            container.innerHTML = '';
+            
+            // Se filtro for null, mostrar todos. Se não, filtrar.
+            // Se o usuário clicar na mesma sala ativa, remove o filtro (toggle)
+            const lista = filtro ? dados.filter(d => d.conceito == filtro) : dados;
+
+            lista.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'maca';
+                el.setAttribute('data-conceito', d.conceito);
+                el.onclick = () => abrirModal(d);
+                
+                el.innerHTML = `
+                    <div class="maca-tag">${d.nome}</div>
+                    <div class="maca-visual">
+                        <div class="maca-lencol"></div>
+                        <div class="maca-conceito conceito-${d.conceito}">${d.conceito}</div>
+                    </div>
+                    <div class="maca-rodas">
+                        <div class="roda"></div>
+                        <div class="roda"></div>
+                    </div>
+                    <div class="maca-info">
+                        ${d.cidade}
+                        <div class="maca-taxa">${d.taxa}%</div>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // Filtros de Sala
+        let filtroAtivo = null;
+
+        function filtrar(conceito) {
+            const salas = document.querySelectorAll('.sala');
+            
+            if (filtroAtivo === conceito) {
+                // Desativar filtro
+                filtroAtivo = null;
+                salas.forEach(s => s.classList.remove('inativo'));
+                renderizarMacas();
+            } else {
+                // Ativar filtro
+                filtroAtivo = conceito;
+                salas.forEach(s => {
+                    if(s.classList.contains(`sala-${getCorSala(conceito)}`)) {
+                        s.classList.remove('inativo');
+                    } else {
+                        s.classList.add('inativo');
+                    }
+                });
+                renderizarMacas(conceito);
+            }
+        }
+
+        function getCorSala(conceito) {
+            if(conceito == 5) return 'verde';
+            if(conceito == 4) return 'azul';
+            if(conceito == 3) return 'amarela';
+            return 'vermelha';
+        }
+
+        // Modal Logic
+        function abrirModal(d) {
+            const modal = document.getElementById('modal');
+            const header = document.getElementById('modal-header');
+            const barra = document.getElementById('modal-barra');
+            const bgConceito = document.getElementById('modal-conceito-bg');
+
+            document.getElementById('modal-nome').innerText = d.nome;
+            document.getElementById('modal-cidade').innerText = `${d.cidade} • ${d.tipo}`;
+            document.getElementById('modal-aprovados').innerText = d.aprovados;
+            document.getElementById('modal-total').innerText = d.total;
+            document.getElementById('modal-diagnostico').innerText = d.diag;
+            
+            bgConceito.innerText = `CONCEITO ${d.conceito}`;
+            
+            // Cores Dinâmicas
+            header.className = 'ficha-header'; // reset
+            barra.className = 'barra-fill'; // reset
+            bgConceito.style.background = '#024796'; // default
+
+            if (d.conceito == 5) {
+                header.classList.add('header-excelente');
+                bgConceito.style.background = '#27ae60';
+            } else if (d.conceito <= 2) {
+                header.classList.add('header-critico');
+                barra.classList.add('fill-critico');
+                bgConceito.style.background = '#c0392b';
+                document.getElementById('modal-alerta').style.display = 'block';
+            } else {
+                document.getElementById('modal-alerta').style.display = 'none';
+            }
+
+            // Resposta
+            const boxResp = document.getElementById('modal-resposta-box');
+            if(d.resp) {
+                boxResp.style.display = 'block';
+                document.getElementById('modal-resposta').innerText = d.resp;
+            } else {
+                boxResp.style.display = 'none';
+            }
+
+            modal.classList.add('ativo');
+
+            // Animar Barra
+            barra.style.width = '0%';
+            barra.innerText = '0%';
+            setTimeout(() => {
+                barra.style.width = `${d.taxa}%`;
+                barra.innerText = `${d.taxa}%`;
+            }, 100);
+        }
+
+        function fecharModal() {
+            document.getElementById('modal').classList.remove('ativo');
+        }
+
+        // Funções do Contexto (NOVO)
+        function abrirContexto() {
+            document.getElementById('modal-contexto').classList.add('ativo');
+        }
+        function fecharContexto() {
+            document.getElementById('modal-contexto').classList.remove('ativo');
+        }
+
+        // Init
+        renderizarMacas();
+
+    </script>
+</body>
+</html>
